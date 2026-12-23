@@ -131,6 +131,9 @@ function buildChips() {
 
 function render() {
   const shown = shops.filter(passes);
+  // Named on the summary, so a folded panel still says why places are missing.
+  const on = [...[...filter.genres].map(genre), ...[...filter.areas].map(area), ...(filter.soloOnly ? [t("sift.solo")] : [])];
+  $("#sift-on").textContent = on.length ? `: ${on.join(", ")}` : "";
   const scored = shown
     .filter((s) => scoreOf(s.id) !== null)
     .sort((a, b) => scoreOf(b.id) - scoreOf(a.id));

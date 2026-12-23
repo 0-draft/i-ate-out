@@ -39,6 +39,8 @@ test("genre filter narrows the list", async ({ page }) => {
   await expect(page.locator("#view-list .row")).toHaveCount(9);
   await expect(page.locator('.row[data-id="mutekiya"]')).toHaveCount(0);
   await expect(page.locator('.row[data-id="kasei-curry"]')).toHaveCount(1);
+  await page.locator("#sift-more summary").click();
+  await expect(page.locator("#sift-more summary")).toHaveText("Filter by food or exit: Curry");
 });
 
 test("search matches an English note", async ({ page }) => {
