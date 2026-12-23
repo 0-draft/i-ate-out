@@ -68,45 +68,37 @@ const tabelogUrl = (s) => `https://tabelog.com/rstLst/?sw=${encodeURIComponent(`
 const photosUrl = (s) => `https://duckduckgo.com/?q=${encodeURIComponent(`${s.name} 池袋`)}&iax=images&ia=images`;
 const mapsUrl = (s) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.lat ? `${s.lat},${s.lng}` : `${s.name} 豊島区`)}`;
 
-/* ---------- card ---------- */
+const escape = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/* ---------- rows ---------- */
 
 function imageOf(shop) {
   if (photos.has(shop.id)) return `assets/shops/${shop.id}.jpg`;
   return shop.image || null;
 }
 
-function card(shop, place) {
+function row(shop) {
   const score = scoreOf(shop.id);
-  const src = imageOf(shop);
+  const r = ratings[shop.id];
   const meta = [
-    `<span class="card__tag card__tag--area">${area(shop.area)}</span>`,
-    shop.price ? `<span class="card__tag">${shop.price}</span>` : "",
-    shop.tabelog ? `<span class="card__tag card__tag--score">${t("card.tabelog", shop.tabelog.toFixed(2))}</span>` : "",
-    shop.gnavi ? `<span class="card__tag card__tag--score">${t("card.gnavi", shop.gnavi.toFixed(1))}</span>` : "",
-    shop.hotpepper ? `<span class="card__tag card__tag--score">${t("card.hotpepper", shop.hotpepper.toFixed(1))}</span>` : "",
-    ...(shop.tags || []).slice(0, 3).map((x) => `<span class="card__tag">${tag(x)}</span>`),
-  ].join("");
+    genre(shop.genre),
+    shop.price,
+    shop.tabelog ? t("card.tabelog", shop.tabelog.toFixed(2)) : "",
+  ].filter(Boolean).map((x) => `<span>${x}</span>`).join("");
+  const memo = score !== null && r?.memo ? escape(r.memo) : shop.note;
 
   return `
-    <button type="button" class="card${score !== null ? " is-scored" : ""}" data-id="${shop.id}">
-      <span class="card__shot${src ? "" : " card__shot--empty"}" style="--hue:${GENRE_HUE[shop.genre] || "#888"}">
-        <span class="card__initial" aria-hidden="true">${shop.name.slice(0, 1)}</span>
-        ${src ? `<img src="${src}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}
-        <span class="card__genre">${genre(shop.genre)}</span>
-        ${place ? `<span class="card__place" aria-hidden="true">${place}</span>` : ""}
-        ${score !== null ? `<span class="card__score">${fmt(score)}</span>` : ""}
-      </span>
-      <span class="card__body">
-        <span class="card__name">${shop.name}</span>
-        <span class="card__meta">${meta}</span>
-        ${shop.note ? `<span class="card__note">${shop.note}</span>` : ""}
-      </span>
-    </button>`;
+    <li><button type="button" class="row${score !== null ? " is-scored" : ""}" data-id="${shop.id}" style="--hue:${GENRE_HUE[shop.genre] || "#888"}">
+      <span class="row__name" lang="ja">${shop.name}</span>
+      <span class="row__meta">${meta}</span>
+      ${memo ? `<span class="row__note">${memo}</span>` : ""}
+      <span class="row__score"><b>${score !== null ? fmt(score) : ""}</b><span class="vh">${score === null ? t("row.unscored") : ""}</span><i>/10</i></span>
+    </button></li>`;
 }
 
-const grid = (list, empty, ranked = false) => (list.length
-  ? `<div class="grid">${list.map((s, i) => card(s, ranked ? i + 1 : null)).join("")}</div>`
-  : `<p class="empty">${empty}</p>`);
+const block = (title, list) => (list.length
+  ? `<section class="block"><h2>${title} <span>${list.length}</span></h2><ul>${list.map(row).join("")}</ul></section>`
+  : "");
 
 /* ---------- filtering ---------- */
 
@@ -138,22 +130,21 @@ function buildChips() {
 /* ---------- views ---------- */
 
 function render() {
-  const unscored = shops.filter((s) => scoreOf(s.id) === null);
-  const shown = unscored.filter(passes);
-
-  $("#view-candidates").innerHTML =
-    `<div class="view__lead"><p>${unscored.length ? t("cand.lead", shown.length, unscored.length) : t("cand.allRated")}</p></div>`
-    + grid(shown, t("cand.empty"));
-
-  const ranked = shops
-    .filter((s) => scoreOf(s.id) !== null && passes(s))
+  const shown = shops.filter(passes);
+  // Named on the summary, so a folded panel still says why places are missing.
+  const on = [...[...filter.genres].map(genre), ...[...filter.areas].map(area), ...(filter.soloOnly ? [t("sift.solo")] : [])];
+  $("#sift-on").textContent = on.length ? `: ${on.join(", ")}` : "";
+  const scored = shown
+    .filter((s) => scoreOf(s.id) !== null)
     .sort((a, b) => scoreOf(b.id) - scoreOf(a.id));
+  const waiting = shown.filter((s) => scoreOf(s.id) === null);
 
-  $("#view-rank").innerHTML = `<div class="view__lead"><p>${t("rank.lead")}</p></div>`
-    + grid(ranked, t("rank.empty"), true);
+  $("#view-list").innerHTML = shown.length
+    ? block(t("list.scored"), scored)
+      + AREA_ORDER.map((a) => block(area(a), waiting.filter((s) => s.area === a))).join("")
+    : `<p class="empty">${t("list.empty")}</p>`;
 
-  $("#n-cand").textContent = unscored.length;
-  $("#n-rank").textContent = shops.length - unscored.length || "";
+  $("#tagline").textContent = t("tagline", shops.length, shops.filter((s) => scoreOf(s.id) !== null).length);
 
   renderMapRest();
   if (map) drawMarkers();
@@ -297,6 +288,7 @@ function applyLang() {
   for (const el of $$("[data-i18n-aria]")) el.setAttribute("aria-label", t(el.dataset.i18nAria));
   buildChips();
   $("#chip-solo").classList.toggle("is-on", filter.soloOnly);
+  $("#chip-solo").hidden = shops.every((s) => s.solo);
   render();
   if (editing) openEditor(editing.id);
 }
@@ -322,7 +314,7 @@ async function main() {
   setLang(readJson(LS_LANG, null) || "en");
 
   applyLang();
-  show("rank");
+  show("list");
 }
 
 /* ---------- events ---------- */
@@ -333,8 +325,8 @@ document.addEventListener("click", (e) => {
 
   if (e.target.closest("#lang")) return switchLang(getLang() === "en" ? "ja" : "en");
 
-  const cardEl = e.target.closest(".card");
-  if (cardEl) return openEditor(cardEl.dataset.id);
+  const rowEl = e.target.closest(".row");
+  if (rowEl) return openEditor(rowEl.dataset.id);
 
   if (e.target.closest("#chip-solo")) {
     filter.soloOnly = !filter.soloOnly;
@@ -364,8 +356,6 @@ document.addEventListener("click", (e) => {
 document.addEventListener("error", (e) => {
   const img = e.target;
   if (img.tagName !== "IMG") return;
-  const shot = img.closest(".card__shot");
-  if (shot) { shot.classList.add("card__shot--empty"); img.remove(); return; }
   if (img.id === "ed-photo") $("#ed-figure").hidden = true;
 }, true);
 

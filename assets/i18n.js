@@ -60,26 +60,21 @@ export const TAG_LABELS = {
 const DICT = {
   en: {
     "doc.title": "I ate out",
-    "tagline": "Every place I eat, scored out of ten.",
+    "tagline": (total, scored) => `${total} places around Ikebukuro to eat at on your own. ${
+      scored ? `${scored} scored so far.` : "None scored yet."}`,
     "lang.other": "日本語",
     "lang.aria": "Switch to Japanese",
 
-    "tab.candidates": "Candidates",
-    "tab.rank": "Ranking",
+    "tab.list": "List",
     "tab.map": "Map",
     "tabs.aria": "Change view",
 
     "sift.search": "Search a name, a tag, a dish",
     "sift.solo": "Fine on your own",
+    "sift.more": "Filter by food or exit",
 
-    "cand.lead": (n, total) => (n === total
-      ? `${total} places on the shortlist, none scored yet.`
-      : `${n} of ${total} unscored places.`),
-    "cand.empty": "Nothing matches. Clear the filters.",
-    "cand.allRated": "Every candidate has a score. Add somewhere new.",
-
-    "rank.lead": "Your scores, highest first.",
-    "rank.empty": "Nothing scored yet. Pick something from Candidates and give it a number out of ten.",
+    "list.scored": "Scored",
+    "list.empty": "Nothing matches. Clear the filters.",
 
     "map.lead": (placed, rest) => `${placed} places are plotted. ${rest} more have no coordinates yet and open in a maps search instead.`,
     "map.unlisted": "Not plotted yet",
@@ -95,6 +90,7 @@ const DICT = {
     "ed.clear": "Clear score",
     "ed.close": "Close",
     "ed.unscored": "—",
+    "row.unscored": "not scored",
 
     "score.aria": (n) => `${n} out of 10`,
 
@@ -104,32 +100,25 @@ const DICT = {
     "foot.osm": "Map data",
 
     "card.tabelog": (n) => `tabelog ${n}`,
-    "card.gnavi": (n) => `gnavi ${n}`,
-    "card.hotpepper": (n) => `hotpepper ${n}`,
   },
 
   ja: {
     "doc.title": "I ate out",
-    "tagline": "食べた店を10点満点で。",
+    "tagline": (total, scored) => `池袋でひとりで入れる店、${total}軒。${
+      scored ? `点をつけたのは${scored}軒。` : "まだ1軒も点をつけていない。"}`,
     "lang.other": "English",
     "lang.aria": "英語に切り替える",
 
-    "tab.candidates": "候補",
-    "tab.rank": "番付",
+    "tab.list": "一覧",
     "tab.map": "地図",
     "tabs.aria": "表示の切り替え",
 
     "sift.search": "店名・タグ・料理で探す",
     "sift.solo": "ひとりでも平気",
+    "sift.more": "料理・出口で絞る",
 
-    "cand.lead": (n, total) => (n === total
-      ? `候補 ${total} 軒。まだ点はついていない。`
-      : `${total} 軒のうち ${n} 軒。`),
-    "cand.empty": "その条件だと残らない。条件をリセットする。",
-    "cand.allRated": "候補は全部点がついた。新しい店を足す。",
-
-    "rank.lead": "つけた点の高い順。",
-    "rank.empty": "まだ点がついていない。候補から一軒選んで10点満点で入れる。",
+    "list.scored": "点をつけた店",
+    "list.empty": "当てはまる店がない。条件を外してみて。",
 
     "map.lead": (placed, rest) => `地図に出ているのは ${placed} 軒。残り ${rest} 軒は座標がまだないので、名前で地図アプリを開く。`,
     "map.unlisted": "地図にまだ出ていない店",
@@ -145,6 +134,7 @@ const DICT = {
     "ed.clear": "点を消す",
     "ed.close": "閉じる",
     "ed.unscored": "—",
+    "row.unscored": "未採点",
 
     "score.aria": (n) => `10点中${n}点`,
 
@@ -154,8 +144,6 @@ const DICT = {
     "foot.osm": "地図データ",
 
     "card.tabelog": (n) => `食べログ ${n}`,
-    "card.gnavi": (n) => `ぐるなび ${n}`,
-    "card.hotpepper": (n) => `ホットペッパー ${n}`,
   },
 };
 

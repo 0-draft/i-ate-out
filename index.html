@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Places you can walk into alone, scored out of ten.">
 <title>I ate out</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🍜</text></svg>">
+<link rel="icon" type="image/png" href="assets/kanywst.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -19,15 +19,14 @@
   <div class="head__inner">
     <img class="head__mark" src="assets/kanywst.png" alt="" width="160" height="160" fetchpriority="high">
     <h1 class="head__logo">I ate out</h1>
-    <p class="head__tagline" data-i18n="tagline"></p>
+    <p class="head__tagline" id="tagline"></p>
     <button type="button" id="lang" class="lang" data-i18n="lang.other" data-i18n-aria="lang.aria"></button>
   </div>
 </header>
 
 <main>
   <nav class="tabs" id="tabs" data-i18n-aria="tabs.aria">
-    <button type="button" class="tab is-on" data-view="rank" aria-current="page"><span data-i18n="tab.rank"></span><span class="tab__n" id="n-rank"></span></button>
-    <button type="button" class="tab" data-view="candidates"><span data-i18n="tab.candidates"></span><span class="tab__n" id="n-cand"></span></button>
+    <button type="button" class="tab is-on" data-view="list" aria-current="page" data-i18n="tab.list"></button>
     <button type="button" class="tab" data-view="map" data-i18n="tab.map"></button>
   </nav>
 
@@ -36,15 +35,17 @@
       <span class="vh" data-i18n="sift.search"></span>
       <input type="search" id="q" autocomplete="off" data-i18n-placeholder="sift.search">
     </label>
-    <div class="chips" id="chips-genre" role="group"></div>
-    <div class="chips chips--area" id="chips-area" role="group"></div>
-    <div class="chips">
-      <button type="button" class="chip chip--solo" id="chip-solo" data-i18n="sift.solo"></button>
-    </div>
+    <details class="sift__more" id="sift-more">
+      <summary><span data-i18n="sift.more"></span><span id="sift-on"></span></summary>
+      <div class="chips" id="chips-genre" role="group"></div>
+      <div class="chips chips--area" id="chips-area" role="group"></div>
+      <div class="chips">
+        <button type="button" class="chip chip--solo" id="chip-solo" data-i18n="sift.solo"></button>
+      </div>
+    </details>
   </div>
 
-  <section id="view-rank" class="view"></section>
-  <section id="view-candidates" class="view" hidden></section>
+  <section id="view-list" class="view"></section>
 
   <section id="view-map" class="view" hidden>
     <div class="view__lead"><p id="map-count"></p></div>
