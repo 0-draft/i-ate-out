@@ -91,7 +91,6 @@ a:hover { text-decoration-color: var(--accent); }
   letter-spacing: -.02em;
 }
 
-.head__logo::after { content: "."; color: var(--accent); }
 
 .head__tagline {
   grid-column: 2;
@@ -161,7 +160,7 @@ a:hover { text-decoration-color: var(--accent); }
   color: var(--ink);
 }
 
-.sift__more summary { width: fit-content; padding: 4px 0; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+.sift__more summary { width: fit-content; padding: 6px 0; font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer; }
 .sift__more .chips { margin-top: 8px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
