@@ -92,7 +92,7 @@ function row(shop) {
       <span class="row__name" lang="ja">${shop.name}</span>
       <span class="row__meta">${meta}</span>
       ${memo ? `<span class="row__note">${memo}</span>` : ""}
-      <span class="row__score"><b>${score !== null ? fmt(score) : ""}</b><span class="vh">${score === null ? t("ed.unscored") : ""}</span><i>/10</i></span>
+      <span class="row__score"><b>${score !== null ? fmt(score) : ""}</b><span class="vh">${score === null ? t("row.unscored") : ""}</span><i>/10</i></span>
     </button></li>`;
 }
 
