@@ -1,22 +1,21 @@
 # I ate out
 
-Every place I eat, scored out of ten.
+Places around Ikebukuro to eat at on your own, to be scored out of ten.
 
 This is a personal log: the scores are mine, and outside issues and pull requests are not taken.
 
 <https://0-draft.github.io/i-ate-out/>
 
-The first batch of candidates is a researched shortlist of Tokyo places that work on your own, but nothing about the app assumes you are alone — `solo` is a flag on a place, and a filter, not the premise.
+The first batch of candidates is a researched shortlist of Ikebukuro places that work on your own, but nothing about the app assumes you are alone — `solo` is a flag on a place, and a filter, not the premise.
 
 ## Scoring
 
-One number, `0.0` to `10.0`, in steps of `0.5`. A place with a score shows up in the ranking; everything else stays a candidate.
+One number, `0.0` to `10.0`, in steps of `0.5`. Scored places sit at the top of the list, best first; the rest keep an empty score box.
 
 ## Views
 
-- **Candidates** — researched, not yet scored
-- **Ranking** — your scores, highest first
-- **Map** — the places with coordinates, coloured by genre
+- **List**: scored places first, then everything else by station exit
+- **Map**: the places with coordinates, coloured by genre
 
 ## Updating
 
@@ -47,7 +46,7 @@ No database and no server: GitHub Pages serves the files and issues carry the wr
 
 ### Photos
 
-A place shows a cover photo when `image` holds a URL, or when `assets/shops/<id>.jpg` exists — a local file wins. Drop a file in and run `npm run photos` to reindex. Anything that fails to load falls back to a genre-coloured tile, so a dead link degrades quietly.
+Opening a place shows a photo when `image` holds a URL, or when `assets/shops/<id>.jpg` exists — a local file wins. Drop a file in and run `npm run photos` to reindex. A photo that fails to load is left out.
 
 The URLs in the data come from gnavi and hotpepper, which both serve their images cross-origin, and each one was rendered in a browser and looked at before it landed — menu boards, ticket machines and empty interiors were dropped. tabelog blocks hotlinking, so nothing comes from there.
 
