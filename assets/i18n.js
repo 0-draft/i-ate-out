@@ -89,7 +89,8 @@ const DICT = {
     "ed.photos": "Photos",
     "ed.clear": "Clear score",
     "ed.close": "Close",
-    "ed.unscored": "not scored",
+    "ed.unscored": "—",
+    "row.unscored": "not scored",
 
     "score.aria": (n) => `${n} out of 10`,
 
@@ -132,7 +133,8 @@ const DICT = {
     "ed.photos": "写真",
     "ed.clear": "点を消す",
     "ed.close": "閉じる",
-    "ed.unscored": "未採点",
+    "ed.unscored": "—",
+    "row.unscored": "未採点",
 
     "score.aria": (n) => `10点中${n}点`,
 
