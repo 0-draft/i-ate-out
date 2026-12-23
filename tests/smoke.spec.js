@@ -1,59 +1,50 @@
 import { test, expect } from "@playwright/test";
 
-const CANDIDATES = 71;
+const PLACES = 71;
 
-test("candidates are listed", async ({ page }) => {
+const score = async (page, id, n) => {
+  await page.locator(`.row[data-id="${id}"]`).click();
+  await page.locator(`.step[data-score="${n}"]`).click();
+  await expect(page.locator("#ed-score")).toHaveText(`${n}.0`);
+  await page.locator(".editor__close").click();
+};
+
+test("opens on every place, with an empty score box each", async ({ page }) => {
   await page.goto("/");
-  await page.locator('.tab[data-view="candidates"]').click();
-  await expect(page.locator("#view-candidates .card")).toHaveCount(CANDIDATES);
+  await expect(page.locator("#view-list .row")).toHaveCount(PLACES);
+  await expect(page.locator(".row.is-scored")).toHaveCount(0);
+  await expect(page.locator("#tagline")).toContainText(`${PLACES} places`);
+  await expect(page.locator("#tagline")).toContainText("None scored yet");
 });
 
-test("scoring a place moves it to the ranking", async ({ page }) => {
+test("scored places move to the top, best first", async ({ page }) => {
   await page.goto("/");
-  await page.locator('.tab[data-view="candidates"]').click();
-  await page.locator('.card[data-id="mutekiya"]').click();
-  await page.locator('.step[data-score="8"]').click();
-  await expect(page.locator("#ed-score")).toHaveText("8.0");
-  await page.locator(".editor__close").click();
+  await score(page, "mutekiya", 6);
+  await score(page, "kairaku", 9);
 
-  await expect(page.locator("#view-candidates .card")).toHaveCount(CANDIDATES - 1);
-  await page.locator('.tab[data-view="rank"]').click();
-  const top = page.locator("#view-rank .card").first();
-  await expect(top).toContainText("無敵家");
-  await expect(top.locator(".card__score")).toHaveText("8.0");
-});
-
-test("the ranking sorts by score", async ({ page }) => {
-  await page.goto("/");
-  await page.locator('.tab[data-view="candidates"]').click();
-  await page.locator('.card[data-id="mutekiya"]').click();
-  await page.locator('.step[data-score="6"]').click();
-  await page.locator(".editor__close").click();
-  await page.locator('.card[data-id="kairaku"]').click();
-  await page.locator('.step[data-score="9"]').click();
-  await page.locator(".editor__close").click();
-
-  await page.locator('.tab[data-view="rank"]').click();
-  const cards = page.locator("#view-rank .card");
-  await expect(cards.nth(0)).toContainText("開楽");
-  await expect(cards.nth(1)).toContainText("無敵家");
+  const first = page.locator(".block").first();
+  await expect(first.locator("h2")).toContainText("Scored");
+  await expect(first.locator(".row")).toHaveCount(2);
+  await expect(first.locator(".row").nth(0)).toContainText("開楽");
+  await expect(first.locator(".row").nth(0).locator(".row__score b")).toHaveText("9.0");
+  await expect(first.locator(".row").nth(1)).toContainText("無敵家");
+  await expect(page.locator("#view-list .row")).toHaveCount(PLACES);
+  await expect(page.locator("#tagline")).toContainText("2 scored so far");
 });
 
 test("genre filter narrows the list", async ({ page }) => {
   await page.goto("/");
-  await page.locator('.tab[data-view="candidates"]').click();
+  await page.locator("#sift-more summary").click();
   await page.locator('.chip[data-genre="curry"]').click();
-  const cards = page.locator("#view-candidates .card");
-  await expect(cards).toHaveCount(await cards.count());
-  await expect(page.locator('#view-candidates .card[data-id="mutekiya"]')).toHaveCount(0);
-  await expect(page.locator('#view-candidates .card[data-id="kasei-curry"]')).toHaveCount(1);
+  await expect(page.locator("#view-list .row")).toHaveCount(9);
+  await expect(page.locator('.row[data-id="mutekiya"]')).toHaveCount(0);
+  await expect(page.locator('.row[data-id="kasei-curry"]')).toHaveCount(1);
 });
 
 test("search matches an English note", async ({ page }) => {
   await page.goto("/");
-  await page.locator('.tab[data-view="candidates"]').click();
   await page.locator("#q").fill("biryani");
-  await expect(page.locator("#view-candidates .card")).toHaveCount(1);
+  await expect(page.locator("#view-list .row")).toHaveCount(1);
 });
 
 test("map renders markers", async ({ page }) => {
@@ -64,12 +55,12 @@ test("map renders markers", async ({ page }) => {
 
 test("language toggle switches the chrome and back", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('.tab[data-view="candidates"]')).toHaveText(/Candidates/);
+  await expect(page.locator('.tab[data-view="list"]')).toHaveText("List");
 
   await page.locator("#lang").click();
-  await expect(page.locator('.tab[data-view="candidates"]')).toHaveText(/候補/);
+  await expect(page.locator('.tab[data-view="list"]')).toHaveText("一覧");
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
 
   await page.locator("#lang").click();
-  await expect(page.locator('.tab[data-view="candidates"]')).toHaveText(/Candidates/);
+  await expect(page.locator('.tab[data-view="list"]')).toHaveText("List");
 });
